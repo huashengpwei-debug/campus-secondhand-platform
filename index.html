@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾遗 SHIYI · 校园闲置循环交易站</title>
+<meta name="description" content="拾遗 SHIYI：面向高校校园的二手交易与自提循环站。闲置集市、发布估价、3D 校园循环沙盘、交接路线、订单与数据导出，全部在浏览器本地完成。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F0C'/%3E%3Cpath d='M12 26L32 12l20 14v24H12z' fill='none' stroke='%23C9F24B' stroke-width='4'/%3E%3Ccircle cx='32' cy='36' r='6' fill='%23FFB03A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- 左侧导航轨 -->
+  <aside class="rail">
+    <a class="rail-logo" href="#" data-goto="overview" aria-label="拾遗 SHIYI 首页">
+      <span class="seal">拾</span><span class="seal-en">SHIYI</span>
+    </a>
+    <nav class="rail-nav" aria-label="主导航">
+      <button data-view="overview" class="on"><b>01</b><span>总览</span></button>
+      <button data-view="market"><b>02</b><span>集市</span></button>
+      <button data-view="publish"><b>03</b><span>发布</span></button>
+      <button data-view="map"><b>04</b><span>沙盘</span></button>
+      <button data-view="orders"><b>05</b><span>订单</span></button>
+      <button data-view="export"><b>06</b><span>导出</span></button>
+      <button data-view="notes"><b>07</b><span>口径</span></button>
+    </nav>
+    <div class="rail-foot"><span>RE</span><i></i><span>LOOP</span></div>
+  </aside>
+
+  <div class="stage">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="tb-left"><span class="pulse"></span><span class="tb-mono">SHIYI</span><i>/</i><span id="tbView">总览</span></div>
+      <div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+      <div class="tb-right">
+        <span class="tb-tag" id="tbDate">—</span>
+        <span class="tb-id">人工智能通识 · 课程综合设计</span>
+      </div>
+    </header>
+
+    <main id="views">
+
+      <!-- ================= 01 总览 ================= -->
+      <section class="view view-overview active" id="view-overview">
+        <div class="hero">
+          <div class="hero-bg" role="img" aria-label="夜晚校园跳蚤市场，长桌上摆着旧书、相机、台灯和黑胶"></div>
+          <div class="hero-shade"></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span>SHIYI · CAMPUS RELOOP</span><i></i><span>校园闲置循环交易站</span></div>
+            <h1 class="hero-h1"><span>拾遗</span><em>SHIYI</em></h1>
+            <p class="hero-lead">毕业带不走的、宿舍放不下的、买完就吃灰的——<b>先别扔，也别挂闲鱼</b>。<br class="br-wide">
+              在同一个校区里把闲置交给下一个人，顺便把交接路线压到最短。</p>
+            <div class="hero-tags"><span>24 件示例闲置</span><span>12 个校内点位</span><span>路网最短路</span><span>3D 循环沙盘</span><span>4 类数据导出</span></div>
+            <div class="hero-cta">
+              <button class="btn btn-lime" data-goto="market">去集市逛逛 →</button>
+              <button class="btn btn-ghost" data-goto="map">看 3D 循环沙盘</button>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div><b id="heroOn">—</b><span>在架闲置</span></div>
+            <div><b id="heroCarbon">—</b><span>累计减碳 kg</span></div>
+            <div><b id="heroTurn">—</b><span>成交率</span></div>
+          </div>
+        </div>
+
+        <div class="dash">
+          <div class="kpis">
+            <div class="kpi"><span class="kk">IN CIRCULATION</span><b id="kOn">—</b><span>在售</span><i class="bar"><u style="width:0%" data-bar="kOn"></u></i></div>
+            <div class="kpi"><span class="kk">SOLD</span><b id="kSold">—</b><span>已成交</span><i class="bar amber"><u style="width:0%" data-bar="kSold"></u></i></div>
+            <div class="kpi"><span class="kk">CARBON SAVED</span><b id="kCarbon">—</b><span>累计减碳 <em>kg CO₂e</em></span><i class="bar lime"><u style="width:0%" data-bar="kCarbon"></u></i></div>
+            <div class="kpi"><span class="kk">HANDOVER WALK</span><b id="kAvg">—</b><span>平均交接步行 <em>分钟</em></span><i class="bar verm"><u style="width:0%" data-bar="kAvg"></u></i></div>
+          </div>
+
+          <div class="panel-grid">
+            <div class="panel cat-panel">
+              <div class="panel-hd"><span class="k">BY CATEGORY</span><h3>在架分类构成</h3><span class="hint">条形长度 = 该分类件数</span></div>
+              <div id="catBars" class="cat-bars"></div>
+            </div>
+            <div class="panel flow-panel">
+              <div class="panel-hd"><span class="k">LATEST</span><h3>最新上架</h3><button class="link" data-goto="market">全部 →</button></div>
+              <div id="latestList" class="latest-list"></div>
+            </div>
+            <div class="panel bld-panel">
+              <div class="panel-hd"><span class="k">BY BUILDING</span><h3>闲置都在哪几栋</h3><button class="link" data-goto="map">沙盘看 →</button></div>
+              <div id="bldBars" class="bld-bars"></div>
+            </div>
+          </div>
+
+          <div class="strip">
+            <div class="strip-hd"><span class="k">HOW IT WORKS</span><h3>一次交接，四步走完</h3></div>
+            <ol class="steps">
+              <li><b>01</b><strong>挂出来</strong><span>填名称、成色、原价，系统按成色和分类给出建议价区间。</span></li>
+              <li><b>02</b><strong>约交接</strong><span>买家选驿站自提柜或公共楼栋，订单自动落到路网上。</span></li>
+              <li><b>03</b><strong>走过去</strong><span>沙盘上高亮从卖家楼栋到交接点的最短步行路线，算清距离和时间。</span></li>
+              <li><b>04</b><strong>算减碳</strong><span>每件再流通都按分类因子折算减碳，导出周报留档。</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 集市 ================= -->
+      <section class="view view-market" id="view-market">
+        <div class="view-hd">
+          <div><span class="vk">02 · MARKET</span><h2>闲置集市</h2><p>校区内全部在架闲置，按分类、搜索或楼栋筛。价格由卖家定，建议价仅供参考。</p></div>
+          <div class="hd-stat"><b id="mktCount">—</b><span>件符合条件</span></div>
+        </div>
+        <div class="toolbar">
+          <label class="search"><span>⌕</span><input id="q" type="search" placeholder="搜名称、楼栋、卖家，例如「吉他」「南苑」" autocomplete="off"></label>
+          <div class="chips" id="catChips"></div>
+          <select id="sort" aria-label="排序">
+            <option value="new">最新上架</option>
+            <option value="priceAsc">价格从低到高</option>
+            <option value="priceDesc">价格从高到低</option>
+            <option value="carbon">减碳从多到少</option>
+            <option value="hot">浏览最多</option>
+          </select>
+          <button class="btn-mini" id="clearFilter">清空筛选</button>
+        </div>
+        <div class="bld-filter" id="bldFilter"></div>
+        <div class="listing-grid" id="marketGrid"></div>
+        <div class="empty" id="marketEmpty" hidden>没有符合条件的闲置。换个关键词，或<button class="link" data-goto="publish">自己发一件</button>。</div>
+      </section>
+
+      <!-- ================= 03 发布 ================= -->
+      <section class="view view-publish" id="view-publish">
+        <div class="view-hd">
+          <div><span class="vk">03 · PUBLISH</span><h2>发布闲置</h2><p>先把成色和原价填对，建议价和预计减碳会自动算出来。发布后只保存在本机浏览器。</p></div>
+        </div>
+        <div class="pub-wrap">
+          <form class="pub-form" id="pubForm" autocomplete="off">
+            <div class="field wide"><label for="pTitle">闲置名称</label><input id="pTitle" maxlength="30" placeholder="例如：《交通工程学》第三版 任福田" required></div>
+            <div class="field"><label for="pCat">分类</label><select id="pCat"></select></div>
+            <div class="field"><label for="pCond">成色</label><select id="pCond"></select></div>
+            <div class="field"><label for="pOrig">原价（元）</label><input id="pOrig" type="number" min="1" max="99999" step="1" placeholder="买的时候多少钱" required></div>
+            <div class="field"><label for="pPrice">期望价（元）</label><input id="pPrice" type="number" min="1" max="99999" step="1" placeholder="留空则用建议价" required></div>
+            <div class="field"><label for="pBld">所在楼栋</label><select id="pBld"></select></div>
+            <div class="field"><label for="pSeller">卖家昵称</label><input id="pSeller" maxlength="16" placeholder="楼栋·昵称，例如 南苑1栋·栗子" value="南苑1栋·我"></div>
+            <div class="field wide"><label for="pDesc">描述 <small>成色、附件、交接方式，越具体越好卖</small></label><textarea id="pDesc" rows="3" maxlength="160" placeholder="例：用过一学期，笔记在第三章，其余干净，带原装充电线，可驿站自提。"></textarea></div>
+            <div class="pub-actions">
+              <button type="button" class="btn btn-ghost" id="useSuggest">用建议价填入</button>
+              <button type="submit" class="btn btn-lime">发布到集市 →</button>
+            </div>
+          </form>
+          <aside class="pub-side">
+            <div class="panel guide">
+              <div class="panel-hd"><span class="k">PRICE GUIDE</span><h3>估价助手</h3></div>
+              <div class="guide-big"><span>建议价</span><b id="gSuggest">—</b><em>元</em></div>
+              <div class="guide-range">合理区间 <b id="gRange">—</b></div>
+              <dl class="guide-dl">
+                <dt>公式</dt><dd>原价 × 成色系数 × 分类残值率</dd>
+                <dt>本次取值</dt><dd id="gRate">—</dd>
+                <dt>预计减碳</dt><dd><b id="gCarbon">—</b> kg CO₂e</dd>
+                <dt>同类成交参考</dt><dd id="gRef">—</dd>
+              </dl>
+              <p class="fine">估价只用成色与原价两个变量，是教学级简化，不等同于真实二手行情。</p>
+            </div>
+            <div class="panel tips">
+              <div class="panel-hd"><span class="k">CHECKLIST</span><h3>发布前看一眼</h3></div>
+              <ul class="ticks">
+                <li>价格别超过全新价的一半，除非是硬通货（微单、电钢、吉他）。</li>
+                <li>写清附件：充电线、包装盒、琴包、说明书，能加价不少。</li>
+                <li>数码和电器写「无拆修、功能正常」，买家才敢约。</li>
+                <li>大件（车、琴、帐篷）优先约驿站，别让买家扛上六楼。</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 04 沙盘 ================= -->
+      <section class="view view-map" id="view-map">
+        <div class="view-hd">
+          <div><span class="vk">04 · 3D MAP</span><h2>3D 循环沙盘</h2><p>拖动旋转、滚轮缩放、点楼栋筛选；选一笔订单，看交接路线怎样沿校园路网走。</p></div>
+          <div class="hd-stat"><b id="mapDist">—</b><span>当前路线 m</span></div>
+        </div>
+        <div class="map-wrap">
+          <div class="gl-box">
+            <div id="gl"></div>
+            <div class="gl-hud tl">
+              <span class="lg"><i class="d dorm"></i>宿舍</span><span class="lg"><i class="d teach"></i>教学</span><span class="lg"><i class="d life"></i>生活</span><span class="lg"><i class="d sport"></i>体育</span><span class="lg"><i class="d depot"></i>驿站</span><span class="lg"><i class="d lime"></i>发光点 = 在售</span>
+            </div>
+            <div class="gl-hud tr">
+              <button data-cam="iso" class="on">等轴</button><button data-cam="top">俯视</button><button data-cam="south">南苑</button><button data-cam="north">北苑</button><button data-cam="depot">驿站</button>
+            </div>
+            <div class="gl-hud bl" id="glPick">点一栋楼，看这栋在卖的闲置</div>
+          </div>
+          <aside class="map-side">
+            <div class="panel route-panel">
+              <div class="panel-hd"><span class="k">HANDOVER ROUTE</span><h3>交接路线</h3></div>
+              <select id="orderSel" aria-label="选择订单"></select>
+              <div class="route-card" id="routeCard">
+                <div class="rc-od"><span id="rcFrom">—</span><i>→</i><span id="rcTo">—</span></div>
+                <div class="rc-mode" id="rcMode">—</div>
+                <div class="rc-grid">
+                  <div><b id="rcDist">—</b><span>米 · 路网距离</span></div>
+                  <div><b id="rcMin">—</b><span>分钟 · 步行</span></div>
+                  <div><b id="rcCarbon">—</b><span>kg · 本单减碳</span></div>
+                </div>
+                <p class="rc-path" id="rcPath">—</p>
+              </div>
+            </div>
+            <div class="panel pick-panel">
+              <div class="panel-hd"><span class="k">PICKED BUILDING</span><h3 id="pickName">未选中楼栋</h3><button class="link" id="pickGo" hidden>去集市看 →</button></div>
+              <div id="pickList" class="pick-list"><p class="muted">沙盘上点任意一栋楼，这里列出该楼在架闲置，并可把集市筛到这一栋。</p></div>
+            </div>
+          </aside>
+        </div>
+        <p class="fine map-fine">说明：建筑层高与体量做了视觉夸张（约 1.35 倍），路网距离、步行时间按真实米制平面坐标计算；校区“青禾校区”为虚构教学场景。</p>
+      </section>
+
+      <!-- ================= 05 订单 ================= -->
+      <section class="view view-orders" id="view-orders">
+        <div class="view-hd">
+          <div><span class="vk">05 · ORDERS</span><h2>我的交接单</h2><p>预约后生成待交接单；拿到东西再点「确认完成」，闲置随之标记为已成交并计入减碳。</p></div>
+          <div class="hd-stat"><b id="ordCount">—</b><span>笔订单</span></div>
+        </div>
+        <div class="order-tabs" id="orderTabs">
+          <button data-st="all" class="on">全部</button><button data-st="pending">待交接</button><button data-st="done">已完成</button><button data-st="cancel">已取消</button>
+        </div>
+        <div id="orderList" class="order-list"></div>
+        <div class="empty" id="orderEmpty" hidden>这里还没有订单。去<button class="link" data-goto="market">集市</button>挑一件，或者先发一件自己的闲置。</div>
+      </section>
+
+      <!-- ================= 06 导出 ================= -->
+      <section class="view view-export" id="view-export">
+        <div class="view-hd">
+          <div><span class="vk">06 · EXPORT</span><h2>数据导出</h2><p>四类文件全部在浏览器本地生成：表格给 Excel，周报给文档，备份给下一次导入前的存档。</p></div>
+        </div>
+        <div class="exp-wrap">
+          <div class="exp-cards" id="expCards">
+            <div class="exp-card on" data-exp="listings"><span class="ek">CSV · 在售清单</span><h4>闲置清单.csv</h4><p>编号、分类、现价、原价、成色系数、楼栋、状态、单件减碳，UTF-8 带 BOM，Excel 直接打开不乱码。</p><button class="btn btn-lime" data-dl="listings">下载 CSV</button></div>
+            <div class="exp-card" data-exp="orders"><span class="ek">CSV · 订单明细</span><h4>交接单.csv</h4><p>每笔订单的起点楼栋、交接点、步行距离、步行分钟数与减碳量。</p><button class="btn btn-lime" data-dl="orders">下载 CSV</button></div>
+            <div class="exp-card" data-exp="report"><span class="ek">MD · 循环周报</span><h4>循环周报.md</h4><p>总体指标、分类分布、楼栋分布、订单明细四节，可直接贴进周报或群公告。</p><button class="btn btn-lime" data-dl="report">下载 Markdown</button></div>
+            <div class="exp-card" data-exp="backup"><span class="ek">JSON · 全量备份</span><h4>bits-backup.json</h4><p>当前闲置与订单的完整快照，包含导出时间与口径声明。</p><button class="btn btn-lime" data-dl="backup">下载 JSON</button></div>
+          </div>
+          <div class="panel exp-preview">
+            <div class="panel-hd"><span class="k">PREVIEW</span><h3 id="pvTitle">闲置清单.csv</h3><span class="hint" id="pvMeta">—</span></div>
+            <pre id="pvBody">—</pre>
+          </div>
+        </div>
+        <p class="fine">提示：导出内容反映当前本机状态（含你刚发布的闲置与新订单）。如果浏览器拦截了下载，请允许本站点下载后重试。</p>
+      </section>
+
+      <!-- ================= 07 口径 ================= -->
+      <section class="view view-notes" id="view-notes">
+        <div class="view-hd">
+          <div><span class="vk">07 · NOTES</span><h2>口径与边界</h2><p>页面上的每个数字怎么来的、哪些是示例、哪些只是估算，都在这一页写清楚。</p></div>
+        </div>
+        <div class="notes-grid">
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">01</span><h3>数据来源</h3></div>
+            <p>24 件闲置、3 笔历史订单、12 个校内点位均为<strong>教学示例数据</strong>，由本人为课程设计编写；校区名称“青禾校区”与所有卖家昵称均为虚构，不对应任何真实学校、楼栋或个人。页面不采集手机号、学号等个人信息。</p>
+          </div>
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">02</span><h3>估价公式</h3></div>
+            <p><code>建议价 = 原价 × 成色系数 × 分类残值率</code>，四舍五入到 5 元；合理区间为建议价 ±15%。成色系数：99 新 1.00 / 95 新 0.95 / 9 成新 0.90 / 8 成新 0.80 / 7 成新 0.70。分类残值率：教材 0.42、数码 0.55、生活电器 0.50、运动户外 0.50、服饰箱包 0.38、乐器文创 0.52。这是教学级简化，只看成色与原价，不参考品牌、市场行情与使用时长。</p>
+          </div>
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">03</span><h3>减碳口径</h3></div>
+            <p>单件再流通减碳 = <code>分类因子 × 成色系数</code>（kg CO₂e）。分类因子为教材书籍 2.4、数码电子 9.6、生活电器 7.8、运动户外 6.2、服饰箱包 5.0、乐器文创 8.4，是参考生命周期评价思路给出的整数量级估计，不是实测值。订单层面：驿站/自提加 0.35 kg（避免二次包装与末端配送），当面交接加 0.12 kg。数字只能用于横向比较，不能用于碳核算申报。</p>
+          </div>
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">04</span><h3>路网与步行</h3></div>
+            <p>校园平面按 540 m × 470 m 布置，道路由 14 个路口节点与 17 条路段组成，每栋建筑通过一条支路接入最近路口。距离用 Dijkstra 最短路按坐标实算（米），步行时间按 1.25 m/s 估算并四舍五入到分钟，没有计入等电梯、找柜和停留时间。</p>
+          </div>
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">05</span><h3>三维显示</h3></div>
+            <p>沙盘用 three.js r128 在本地渲染。建筑高度做了约 1.35 倍视觉夸张，楼顶标签与发光八面体为符号化标注；路线管道半径与光点为显示效果，不参与任何计算。判定与统计全部使用平面坐标与米制参数。</p>
+          </div>
+          <div class="panel note-card">
+            <div class="panel-hd"><span class="k">06</span><h3>存储与隐私</h3></div>
+            <p>没有后端、没有数据库。发布、下单、完成、取消都写入浏览器 localStorage（键 <code>shiyi_state_v1</code>），换设备或清缓存后不共享；页面唯一的外部资源是首屏底图，字体、three.js 与脚本均已本地化。真实上线需要补充账号体系、内容审核与交易担保，本项目不涉及真实支付。</p>
+          </div>
+          <div class="panel note-card wide">
+            <div class="panel-hd"><span class="k">07</span><h3>已知局限</h3></div>
+            <p>① 没有登录与身份校验，任何人都能改本机状态；② 无图片上传，闲置卡片用分类图标与色块代替实物图；③ 估价不含品牌溢价与磨损细项，稀有品（微单、电钢）建议价会明显偏低；④ 路网只走主干道，不区分步道等级与夜间照明；⑤ 3D 沙盘在低端集成显卡上帧率会降到 20 帧左右；⑥ 数据只在本机，无法多端同步。以上均已写入《项目设计报告》第六章缺陷清单。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>拾遗 SHIYI · v1.0 · 青禾校区（虚构）示例数据</span>
+      <span>纯静态网页 · 数据存于本机 localStorage · 不上传服务器</span>
+    </footer>
+  </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal-x" data-close aria-label="关闭">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 提示条 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="view3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
