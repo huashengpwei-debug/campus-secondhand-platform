@@ -118,7 +118,7 @@
     return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }
   function exportListingsCsv(listings) {
-    var rows = [['编号', '名称', '分类', '分类名', '现价(元)', '原价(元)', '成色', '成色系数', '所在楼栋', '卖家', '发布日', '浏览', '状态', '单件减碳(kg)']];
+    var rows = [['编号', '名称', '分类', '分类名', '现价(元)', '原价(元)', '成色', '成色系数', '所在楼栋', '卖家', '发布日', '浏览', '状态', '单件预计减碳(kg)']];
     listings.forEach(function (x) {
       var c = condOf(x.cond), k = catOf(x.cat), b = bldOf(x.bld);
       rows.push([x.id, x.title, x.cat, k ? k.name : '', x.price, x.orig, c.name, c.k.toFixed(2), b ? b.name : x.bld, x.seller, x.posted, x.views || 0, x.status === 'sold' ? '已成交' : '在售', carbonOf(x.cat, x.cond).toFixed(1)]);
@@ -126,7 +126,7 @@
     return csv(rows);
   }
   function exportOrdersCsv(orders) {
-    var rows = [['订单号', '闲置编号', '名称', '成交价(元)', '成色', '起点楼栋', '交接点', '交接方式', '下单时间', '状态', '步行距离(m)', '步行约(分钟)', '减碳(kg)']];
+    var rows = [['订单号', '闲置编号', '名称', '成交价(元)', '成色', '出发楼栋', '交接点', '交接方式', '下单时间', '状态', '步行距离(m)', '步行约(分钟)', '预计减碳(kg)']];
     orders.forEach(function (o) {
       var rt = orderRoute(o), fb = bldOf(o.from), tb = bldOf(o.to);
       rows.push([o.id, o.lid, o.title, o.price, o.cond, fb ? fb.name : o.from, tb ? tb.name : o.to, o.mode || '', o.createdAt, o.status === 'done' ? '已完成' : o.status === 'pending' ? '待交接' : '已取消', rt.dist, rt.min, orderCarbon(o).toFixed(1)]);
@@ -135,11 +135,11 @@
   }
   function exportReportMd(listings, orders, stats) {
     var lines = [], L = function (s) { lines.push(s); };
-    L('# 校园二手交易平台 · 校园闲置循环周报');
+    L('# 校园二手交易平台 · 数据周报');
     L('');
     L('- 生成时间：' + new Date().toLocaleString('zh-CN'));
     L('- 数据范围：' + D.META.campus + ' · 示例数据（教学演练用，非真实交易）');
-    L('- 口径：减碳 = 分类因子 × 成色系数，自提单另加 ' + D.META.pickupCarbon + ' kg（避免二次包装与末端配送）；步行速度 ' + D.META.walkSpeed + ' m/s');
+    L('- 说明：预计减碳 = 分类数值 × 成色系数，驿站自提另加 ' + D.META.pickupCarbon + ' kg（少了二次包装和配送）；步行速度 ' + D.META.walkSpeed + ' 米/秒');
     L('');
     L('## 一、总体');
     L('');
@@ -150,13 +150,13 @@
     L('| 已成交 | ' + stats.sold + ' 件 |');
     L('| 成交率 | ' + stats.turnover + '% |');
     L('| 已完成订单 | ' + stats.doneOrders + ' 单 |');
-    L('| 累计减碳 | ' + stats.carbon.toFixed(1) + ' kg CO2e |');
-    L('| 自提订单额外减碳 | ' + stats.carbonPickup.toFixed(1) + ' kg CO2e |');
+    L('| 累计预计减碳 | ' + stats.carbon.toFixed(1) + ' kg |');
+    L('| 其中自提订单额外减碳 | ' + stats.carbonPickup.toFixed(1) + ' kg |');
     L('| 交接步行总距离 | ' + stats.dist + ' m（平均 ' + stats.avgMin + ' 分钟/单） |');
     L('');
     L('## 二、分类分布');
     L('');
-    L('| 分类 | 件数 | 在售 | 已成交 | 挂牌总价(元) | 单件因子(kg) |');
+    L('| 分类 | 件数 | 在售 | 已成交 | 挂牌总价(元) | 单件预计减碳(kg) |');
     L('| --- | --- | --- | --- | --- | --- |');
     D.CATS.forEach(function (k) {
       var c = stats.byCat[k.id] || { n: 0, on: 0, sold: 0, value: 0 };
@@ -171,7 +171,7 @@
     L('');
     L('## 四、订单明细');
     L('');
-    L('| 订单号 | 闲置 | 交接 | 距离(m) | 步行(min) | 减碳(kg) | 状态 |');
+    L('| 订单号 | 闲置 | 交接 | 距离(m) | 步行(min) | 预计减碳(kg) | 状态 |');
     L('| --- | --- | --- | --- | --- | --- | --- |');
     orders.forEach(function (o) {
       var rt = orderRoute(o), fb = bldOf(o.from), tb = bldOf(o.to);

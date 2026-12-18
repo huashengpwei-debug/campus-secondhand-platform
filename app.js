@@ -3,7 +3,7 @@
   'use strict';
   var D = window.SHIYI_DATA, M = window.SHIYI_MODEL;
   var KEY = 'secondhand_state_v1';
-  var VIEW_NAMES = { overview: '总览', market: '集市', publish: '发布', map: '沙盘', orders: '订单', export: '导出', notes: '口径' };
+  var VIEW_NAMES = { overview: '首页', market: '闲置', publish: '发布', map: '地图', orders: '订单', export: '导出', notes: '说明' };
   var GLYPH = { book: '书', tech: '数', appl: '电', sport: '动', cloth: '衣', hobby: '乐' };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -177,8 +177,8 @@
         '<div class="card-meta"><span>' + esc(b.name) + '</span><i>·</i><span>' + esc(x.seller) + '</span></div>' +
         '<div class="card-foot"><div class="price"><i>¥</i><b>' + x.price + '</b><s>原价 ' + x.orig + '</s></div>' +
         '<button class="fav' + (fav ? ' on' : '') + '" data-fav="' + x.id + '" aria-label="收藏">' + (fav ? '♥' : '♡') + '</button></div>' +
-        '<div class="card-sub"><span>减碳 ' + M.carbonOf(x.cat, x.cond).toFixed(1) + ' kg</span><span>' + x.posted.slice(5) + ' 上架</span></div>' +
-        '<button class="card-btn" data-open="' + x.id + '"' + (sold || reserved ? ' disabled' : '') + '>' + (sold ? '已成交' : reserved ? '已被预订' : '查看 · 约交接 →') + '</button>' +
+        '<div class="card-sub"><span>预计减碳 ' + M.carbonOf(x.cat, x.cond).toFixed(1) + ' kg</span><span>' + x.posted.slice(5) + ' 上架</span></div>' +
+        '<button class="card-btn" data-open="' + x.id + '"' + (sold || reserved ? ' disabled' : '') + '>' + (sold ? '已成交' : reserved ? '已被预订' : '查看详情') + '</button>' +
         '</article>';
     }).join('');
     $$('#marketGrid [data-fav]').forEach(function (b) {
@@ -206,8 +206,8 @@
       '<p class="md-desc">' + esc(x.desc || '卖家没有写描述。') + '</p>' +
       '<div class="md-grid">' +
       '<div><span>现价</span><b class="md-price">¥' + x.price + '</b><em>原价 ¥' + x.orig + ' · ' + Math.round(x.price / Math.max(1, x.orig) * 100) + '%</em></div>' +
-      '<div><span>估价区间</span><b>¥' + g.lo + ' – ' + g.hi + '</b><em>建议价 ¥' + g.suggest + '（<i class="' + posCls + '">' + pos + '</i>）</em></div>' +
-      '<div><span>再流通减碳</span><b>' + M.carbonOf(x.cat, x.cond).toFixed(1) + ' kg</b><em>CO₂e · 按分类因子折算</em></div>' +
+      '<div><span>参考范围</span><b>¥' + g.lo + ' – ' + g.hi + '</b><em>参考价 ¥' + g.suggest + '（<i class="' + posCls + '">' + pos + '</i>）</em></div>' +
+      '<div><span>预计减碳</span><b>' + M.carbonOf(x.cat, x.cond).toFixed(1) + ' kg</b><em>按类别估算</em></div>' +
       '<div><span>位置 / 卖家</span><b class="md-bld">' + esc(b.name) + '</b><em>' + esc(x.seller) + ' · ' + x.posted + ' 上架 · ' + (x.views || 0) + ' 次浏览</em></div>' +
       '</div>' +
       (sold || reserved ? '<div class="md-lock">' + (sold ? '这件已经成交了。' : '这笔闲置已有待交接的订单，取消后才能重新预约。') + '</div>' :
@@ -233,7 +233,7 @@
       D.PICKUPS.forEach(function (q) { if (q.id === pid) p = q; });
       var extra = D.META.pickupCarbon;
       var c0 = M.carbonOf(x.cat, x.cond), c1 = Math.round((c0 + extra) * 10) / 10;
-      $('#mdCalc').innerHTML = '<span>' + esc(b.name) + ' → ' + (p ? p.name : pid) + '</span><b>步行 ' + rt.dist + ' m · 约 ' + M.walkMin(rt.dist) + ' 分钟</b><em>本单减碳 ' + c1.toFixed(1) + ' kg（含自提 ' + extra + ' kg）</em>';
+      $('#mdCalc').innerHTML = '<span>' + esc(b.name) + ' → ' + (p ? p.name : pid) + '</span><b>步行 ' + rt.dist + ' m · 约 ' + M.walkMin(rt.dist) + ' 分钟</b><em>本单预计减碳 ' + c1.toFixed(1) + ' kg（自提 +' + extra + ' kg）</em>';
     }
     if (sel) { sel.addEventListener('change', updCalc); updCalc(); }
     var cf = $('#mdConfirm');
@@ -257,16 +257,16 @@
     ['pCat', 'pCond', 'pOrig'].forEach(function (id) { $('#' + id).addEventListener('input', updateGuide); $('#' + id).addEventListener('change', updateGuide); });
     $('#useSuggest').addEventListener('click', function () {
       var g = currentGuide();
-      if (!g.suggest) { toast('先填一个原价，才能算建议价'); $('#pOrig').focus(); return; }
-      $('#pPrice').value = g.suggest; toast('已填入建议价 ¥' + g.suggest);
+      if (!g.suggest) { toast('先填写原价，才能计算参考价'); $('#pOrig').focus(); return; }
+      $('#pPrice').value = g.suggest; toast('已填入参考价 ¥' + g.suggest);
     });
     $('#pubForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var title = $('#pTitle').value.trim(), orig = +$('#pOrig').value, price = +$('#pPrice').value;
-      if (!title) { toast('给闲置起个名字'); return; }
+      if (!title) { toast('请填写闲置名称'); return; }
       if (!(orig > 0)) { toast('原价要大于 0'); return; }
-      if (!(price > 0)) { toast('期望价要大于 0，或点「用建议价填入」'); return; }
-      if (price > orig * 1.2) { toast('期望价比原价还高，检查一下是不是填反了'); return; }
+      if (!(price > 0)) { toast('售价要大于 0，或者点「填入参考价」'); return; }
+      if (price > orig * 1.2) { toast('售价比原价还高，请检查是不是填反了'); return; }
       var x = {
         id: 'SH-' + (state.seqL < 10 ? '00' : state.seqL < 100 ? '0' : '') + state.seqL++, title: title, cat: $('#pCat').value, price: Math.round(price), orig: Math.round(orig),
         cond: +$('#pCond').value, bld: $('#pBld').value, seller: $('#pSeller').value.trim() || '匿名同学', posted: todayStr(), views: 0, status: 'on',
@@ -338,7 +338,7 @@
       if (window.SHIYI_3D) window.SHIYI_3D.clearRoute();
       $('#rcFrom').textContent = '—'; $('#rcTo').textContent = '—'; $('#rcMode').textContent = '在上方选一笔订单，或去集市预约';
       $('#rcDist').textContent = '—'; $('#rcMin').textContent = '—'; $('#rcCarbon').textContent = '—';
-      $('#rcPath').textContent = '选订单后，沙盘上会画出沿校园路网的交接路线。';
+      $('#rcPath').textContent = '选订单后，地图上会画出交接路线。';
       $('#mapDist').textContent = '—';
       return;
     }
@@ -348,7 +348,7 @@
     $('#rcMode').textContent = (o.mode || '当面交接') + ' · ' + o.id + ' · ' + (o.status === 'pending' ? '待交接' : o.status === 'done' ? '已完成' : '已取消');
     $('#rcDist').textContent = rt.dist; $('#rcMin').textContent = rt.min; $('#rcCarbon').textContent = M.orderCarbon(o).toFixed(1);
     var mid = Math.max(0, (rt.nodes ? rt.nodes.length : 2) - 2);
-    $('#rcPath').textContent = '从 ' + (f ? f.name : o.from) + ' 出发，沿校园路网经过 ' + mid + ' 个路口、' + Math.max(1, (rt.nodes ? rt.nodes.length : 2) - 1) + ' 段道路，到达 ' + (t ? t.name : o.to) + '。';
+    $('#rcPath').textContent = '从 ' + (f ? f.name : o.from) + ' 出发，沿校园道路经过 ' + mid + ' 个路口、' + Math.max(1, (rt.nodes ? rt.nodes.length : 2) - 1) + ' 段道路，到达 ' + (t ? t.name : o.to) + '。';
     $('#mapDist').textContent = rt.dist;
   }
   function onPickBuilding(id, silent) {
@@ -390,13 +390,13 @@
       var badge = o.status === 'pending' ? '<span class="ob pending">待交接</span>' : o.status === 'done' ? '<span class="ob done">已完成</span>' : '<span class="ob cancel">已取消</span>';
       var acts = '';
       if (o.status === 'pending') acts = '<button class="btn-mini primary" data-act="done" data-id="' + o.id + '">确认完成</button><button class="btn-mini" data-act="cancel" data-id="' + o.id + '">取消预约</button>';
-      acts += '<button class="btn-mini" data-act="route" data-id="' + o.id + '">沙盘看路线 →</button>';
+      acts += '<button class="btn-mini" data-act="route" data-id="' + o.id + '">地图看路线 →</button>';
       return '<article class="order-card ' + o.status + '" data-id="' + o.id + '">' +
         '<div class="oc-l"><div class="oc-top"><span class="oc-id">' + o.id + '</span>' + badge + '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
         '<div class="oc-route"><span>' + (f ? f.name : o.from) + '</span><i>→</i><span>' + (t ? t.name : o.to) + '</span><em>' + esc(o.mode || '当面交接') + '</em></div>' +
         '<div class="oc-meta"><span>' + o.createdAt + '</span><span>订单价 <b>¥' + o.price + '</b></span></div></div>' +
-        '<div class="oc-r"><div class="oc-nums"><div><b>' + rt.dist + '</b><span>米</span></div><div><b>' + rt.min + '</b><span>分钟</span></div><div><b>' + M.orderCarbon(o).toFixed(1) + '</b><span>kg 减碳</span></div></div>' +
+        '<div class="oc-r"><div class="oc-nums"><div><b>' + rt.dist + '</b><span>米</span></div><div><b>' + rt.min + '</b><span>分钟</span></div><div><b>' + M.orderCarbon(o).toFixed(1) + '</b><span>kg 预计减碳</span></div></div>' +
         '<div class="oc-acts">' + acts + '</div></div></article>';
     }).join('');
     $$('#orderList [data-act]').forEach(function (b) {
@@ -404,9 +404,9 @@
         var o = orderOf(b.dataset.id); if (!o) return;
         if (b.dataset.act === 'done') {
           o.status = 'done'; var l = listingOf(o.lid); if (l) l.status = 'sold';
-          save(); renderOrders(); renderTicker(); toast('已确认完成：' + o.title + '，减碳 +' + M.orderCarbon(o).toFixed(1) + ' kg');
+          save(); renderOrders(); renderTicker(); toast('已确认完成：' + o.title + '，预计减碳 +' + M.orderCarbon(o).toFixed(1) + ' kg');
         } else if (b.dataset.act === 'cancel') {
-          if (!window.confirm('取消这笔预约？闲置会重新回到集市。')) return;
+          if (!window.confirm('取消这笔预约？闲置会重新回到闲置列表。')) return;
           o.status = 'cancel'; save(); renderOrders(); renderTicker(); toast('已取消预约');
         } else if (b.dataset.act === 'route') {
           ui.routeOrder = o.id; showView('map');
@@ -419,7 +419,7 @@
   var EXP = {
     listings: { file: '校园二手交易平台-闲置清单.csv', title: '闲置清单.csv', mime: 'text/csv;charset=utf-8' },
     orders: { file: '校园二手交易平台-交接单.csv', title: '交接单.csv', mime: 'text/csv;charset=utf-8' },
-    report: { file: '校园二手交易平台-循环周报.md', title: '循环周报.md', mime: 'text/markdown;charset=utf-8' },
+    report: { file: '校园二手交易平台-数据周报.md', title: '数据周报.md', mime: 'text/markdown;charset=utf-8' },
     backup: { file: '校园二手交易平台-备份.json', title: '全量备份.json', mime: 'application/json;charset=utf-8' }
   };
   function exportText(key) {
