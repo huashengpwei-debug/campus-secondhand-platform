@@ -1,4 +1,4 @@
-/* 拾遗 SHIYI · 业务模型：道路最短路、估价、减碳、统计与导出（纯前端，无外部依赖） */
+/* 校园二手交易平台 · 业务模型：道路最短路、估价、减碳、统计与导出（纯前端，无外部依赖） */
 (function () {
   'use strict';
   var D = window.SHIYI_DATA;
@@ -135,7 +135,7 @@
   }
   function exportReportMd(listings, orders, stats) {
     var lines = [], L = function (s) { lines.push(s); };
-    L('# 拾遗 SHIYI · 校园闲置循环周报');
+    L('# 校园二手交易平台 · 校园闲置循环周报');
     L('');
     L('- 生成时间：' + new Date().toLocaleString('zh-CN'));
     L('- 数据范围：' + D.META.campus + ' · 示例数据（教学演练用，非真实交易）');
@@ -183,7 +183,7 @@
   }
   function exportBackupJson(state) {
     return JSON.stringify({
-      app: '拾遗 SHIYI', version: D.META.version, exportedAt: new Date().toISOString(),
+      app: '校园二手交易平台', version: D.META.version, exportedAt: new Date().toISOString(),
       campus: D.META.campus, note: '教学示例数据，非真实交易',
       listings: state.listings, orders: state.orders
     }, null, 2);

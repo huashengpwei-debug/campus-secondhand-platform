@@ -1,8 +1,8 @@
-/* 拾遗 SHIYI · 界面状态与交互（原生 JS，无框架） */
+/* 校园二手交易平台 · 界面状态与交互（原生 JS，无框架） */
 (function () {
   'use strict';
   var D = window.SHIYI_DATA, M = window.SHIYI_MODEL;
-  var KEY = 'shiyi_state_v1';
+  var KEY = 'secondhand_state_v1';
   var VIEW_NAMES = { overview: '总览', market: '集市', publish: '发布', map: '沙盘', orders: '订单', export: '导出', notes: '口径' };
   var GLYPH = { book: '书', tech: '数', appl: '电', sport: '动', cloth: '衣', hobby: '乐' };
 
@@ -417,10 +417,10 @@
 
   // ---------- 06 导出 ----------
   var EXP = {
-    listings: { file: '拾遗-闲置清单.csv', title: '闲置清单.csv', mime: 'text/csv;charset=utf-8' },
-    orders: { file: '拾遗-交接单.csv', title: '交接单.csv', mime: 'text/csv;charset=utf-8' },
-    report: { file: '拾遗-循环周报.md', title: '循环周报.md', mime: 'text/markdown;charset=utf-8' },
-    backup: { file: '拾遗-备份.json', title: '全量备份.json', mime: 'application/json;charset=utf-8' }
+    listings: { file: '校园二手交易平台-闲置清单.csv', title: '闲置清单.csv', mime: 'text/csv;charset=utf-8' },
+    orders: { file: '校园二手交易平台-交接单.csv', title: '交接单.csv', mime: 'text/csv;charset=utf-8' },
+    report: { file: '校园二手交易平台-循环周报.md', title: '循环周报.md', mime: 'text/markdown;charset=utf-8' },
+    backup: { file: '校园二手交易平台-备份.json', title: '全量备份.json', mime: 'application/json;charset=utf-8' }
   };
   function exportText(key) {
     if (key === 'listings') return M.exportListingsCsv(state.listings);

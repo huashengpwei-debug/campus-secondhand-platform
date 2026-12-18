@@ -1,4 +1,4 @@
-/* 拾遗 SHIYI · 3D 校园循环沙盘（three.js r128，本地 vendor，无外部请求） */
+/* 校园二手交易平台 · 3D 校园循环沙盘（three.js r128，本地 vendor，无外部请求） */
 (function () {
   'use strict';
   var D = window.SHIYI_DATA, M = window.SHIYI_MODEL;
