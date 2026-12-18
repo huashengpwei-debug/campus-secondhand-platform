@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>校园二手交易平台</title>
-<meta name="description" content="校园二手交易平台：一个课程设计示例网站，可以浏览校内闲置、发布闲置、预约交接、查看校园地图、管理订单并导出数据。所有数据保存在本机浏览器。">
+<meta name="description" content="校园二手交易平台：一个课程设计示例网站，可以浏览校内闲置、发布闲置、预约交接、管理订单并导出数据。所有数据保存在本机浏览器。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F0C'/%3E%3Cpath d='M12 26L32 12l20 14v24H12z' fill='none' stroke='%23C9F24B' stroke-width='4'/%3E%3Ccircle cx='32' cy='36' r='6' fill='%23FFB03A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,10 +20,9 @@
       <button data-view="overview" class="on"><b>01</b><span>首页</span></button>
       <button data-view="market"><b>02</b><span>闲置</span></button>
       <button data-view="publish"><b>03</b><span>发布</span></button>
-      <button data-view="map"><b>04</b><span>地图</span></button>
-      <button data-view="orders"><b>05</b><span>订单</span></button>
-      <button data-view="export"><b>06</b><span>导出</span></button>
-      <button data-view="notes"><b>07</b><span>说明</span></button>
+      <button data-view="orders"><b>04</b><span>订单</span></button>
+      <button data-view="export"><b>05</b><span>导出</span></button>
+      <button data-view="notes"><b>06</b><span>说明</span></button>
     </nav>
     <div class="rail-foot"><span>校园</span><i></i><span>二手</span></div>
   </aside>
@@ -52,7 +51,7 @@
               买家可以选择到驿站或校内楼栋见面，页面会给出步行距离和大约需要的时间。</p>
             <div class="hero-cta">
               <button class="btn btn-lime" data-goto="market">看看闲置 →</button>
-              <button class="btn btn-ghost" data-goto="map">查看校园地图</button>
+              <button class="btn btn-ghost" data-goto="publish">发布闲置</button>
             </div>
           </div>
           <div class="hero-meta">
@@ -80,7 +79,7 @@
               <div id="latestList" class="latest-list"></div>
             </div>
             <div class="panel bld-panel">
-              <div class="panel-hd"><span class="k">按楼栋</span><h3>各楼栋闲置数量</h3><button class="link" data-goto="map">地图查看 →</button></div>
+              <div class="panel-hd"><span class="k">按楼栋</span><h3>各楼栋闲置数量</h3><button class="link" data-goto="market">闲置列表 →</button></div>
               <div id="bldBars" class="bld-bars"></div>
             </div>
           </div>
@@ -90,7 +89,7 @@
             <ol class="steps">
               <li><b>01</b><strong>发布闲置</strong><span>填写名称、成色和原价，页面会给出参考价。</span></li>
               <li><b>02</b><strong>预约交接</strong><span>买家选择驿站或校内楼栋作为交接地点。</span></li>
-              <li><b>03</b><strong>查看路线</strong><span>在校园地图上看步行路线、距离和大约时间。</span></li>
+              <li><b>03</b><strong>查看订单</strong><span>订单里会显示步行距离、大约需要的时间和预计减碳。</span></li>
               <li><b>04</b><strong>确认完成</strong><span>拿到东西后点确认完成，系统记录这次交易和预计减碳。</span></li>
             </ol>
           </div>
@@ -166,51 +165,10 @@
         </div>
       </section>
 
-      <!-- ================= 04 校园地图 ================= -->
-      <section class="view view-map" id="view-map">
-        <div class="view-hd">
-          <div><span class="vk">04 · 校园地图</span><h2>校园地图（3D）</h2><p>按住鼠标拖动可以旋转，滚轮可以缩放，点击楼栋可以查看这栋的闲置。在右侧选一笔订单，地图上会画出交接路线。</p></div>
-          <div class="hd-stat"><b id="mapDist">—</b><span>路线距离 m</span></div>
-        </div>
-        <div class="map-wrap">
-          <div class="gl-box">
-            <div id="gl"></div>
-            <div class="gl-hud tl">
-              <span class="lg"><i class="d dorm"></i>宿舍</span><span class="lg"><i class="d teach"></i>教学</span><span class="lg"><i class="d life"></i>生活</span><span class="lg"><i class="d sport"></i>体育</span><span class="lg"><i class="d depot"></i>驿站</span><span class="lg"><i class="d lime"></i>亮点 = 有闲置在售</span>
-            </div>
-            <div class="gl-hud tr">
-              <button data-cam="iso" class="on">默认视角</button><button data-cam="top">俯视</button><button data-cam="south">南苑</button><button data-cam="north">北苑</button><button data-cam="depot">驿站</button>
-            </div>
-            <div class="gl-hud bl" id="glPick">点一栋楼，查看这栋在售的闲置</div>
-          </div>
-          <aside class="map-side">
-            <div class="panel route-panel">
-              <div class="panel-hd"><span class="k">订单路线</span><h3>交接路线</h3></div>
-              <select id="orderSel" aria-label="选择订单"></select>
-              <div class="route-card" id="routeCard">
-                <div class="rc-od"><span id="rcFrom">—</span><i>→</i><span id="rcTo">—</span></div>
-                <div class="rc-mode" id="rcMode">—</div>
-                <div class="rc-grid">
-                  <div><b id="rcDist">—</b><span>米 · 步行距离</span></div>
-                  <div><b id="rcMin">—</b><span>分钟 · 步行时间</span></div>
-                  <div><b id="rcCarbon">—</b><span>kg · 预计减碳</span></div>
-                </div>
-                <p class="rc-path" id="rcPath">—</p>
-              </div>
-            </div>
-            <div class="panel pick-panel">
-              <div class="panel-hd"><span class="k">选中的楼栋</span><h3 id="pickName">未选中楼栋</h3><button class="link" id="pickGo" hidden>去闲置列表看 →</button></div>
-              <div id="pickList" class="pick-list"><p class="muted">在地图上点任意一栋楼，这里会列出该楼在售的闲置，也可以跳到闲置列表只看这一栋。</p></div>
-            </div>
-          </aside>
-        </div>
-        <p class="fine map-fine">说明：为了让画面更好看，楼房高度做了放大处理，不影响距离和时间计算。地图上的“青禾校区”是为课程设计虚构的校区，数据都是示例。</p>
-      </section>
-
-      <!-- ================= 05 订单 ================= -->
+      <!-- ================= 04 订单 ================= -->
       <section class="view view-orders" id="view-orders">
         <div class="view-hd">
-          <div><span class="vk">05 · 订单</span><h2>我的订单</h2><p>预约后会生成一笔订单。拿到东西后再点「确认完成」，这件闲置会变成已成交，并计入预计减碳。</p></div>
+          <div><span class="vk">04 · 订单</span><h2>我的订单</h2><p>预约后会生成一笔订单。拿到东西后再点「确认完成」，这件闲置会变成已成交，并计入预计减碳。</p></div>
           <div class="hd-stat"><b id="ordCount">—</b><span>笔订单</span></div>
         </div>
         <div class="order-tabs" id="orderTabs">
@@ -220,10 +178,10 @@
         <div class="empty" id="orderEmpty" hidden>这里还没有订单。去<button class="link" data-goto="market">闲置列表</button>挑一件，或者先发一件自己的闲置。</div>
       </section>
 
-      <!-- ================= 06 导出 ================= -->
+      <!-- ================= 05 导出 ================= -->
       <section class="view view-export" id="view-export">
         <div class="view-hd">
-          <div><span class="vk">06 · 导出</span><h2>数据导出</h2><p>下面四个文件都在浏览器里直接生成，不需要联网。表格可以用 Excel 打开，周报可以直接复制到文档里，备份文件用来保存当前数据。</p></div>
+          <div><span class="vk">05 · 导出</span><h2>数据导出</h2><p>下面四个文件都在浏览器里直接生成，不需要联网。表格可以用 Excel 打开，周报可以直接复制到文档里，备份文件用来保存当前数据。</p></div>
         </div>
         <div class="exp-wrap">
           <div class="exp-cards" id="expCards">
@@ -240,10 +198,10 @@
         <p class="fine">提示：导出的内容就是当前页面的数据，包括刚刚发布的闲置和新订单。如果浏览器拦截了下载，请允许本站下载后重试。</p>
       </section>
 
-      <!-- ================= 07 说明 ================= -->
+      <!-- ================= 06 说明 ================= -->
       <section class="view view-notes" id="view-notes">
         <div class="view-hd">
-          <div><span class="vk">07 · 说明</span><h2>计算说明</h2><p>这里说明页面上的数字是怎么算出来的，哪些是示例数据，以及目前还做不到的地方。</p></div>
+          <div><span class="vk">06 · 说明</span><h2>计算说明</h2><p>这里说明页面上的数字是怎么算出来的，哪些是示例数据，以及目前还做不到的地方。</p></div>
         </div>
         <div class="notes-grid">
           <div class="panel note-card">
@@ -263,16 +221,12 @@
             <p>校园平面按 540 m × 470 m 布置，道路由 14 个路口和 17 条路段组成，每栋楼通过一条小路接到最近的路口。距离按这条道路网络的最短路径计算，单位是米；步行时间按每秒 1.25 米估算，四舍五入到分钟，没有计入等电梯、找柜和停留的时间。</p>
           </div>
           <div class="panel note-card">
-            <div class="panel-hd"><span class="k">05</span><h3>地图说明</h3></div>
-            <p>地图上的楼房用 three.js 在本地绘制。为了让画面清楚，楼房高度放大了约 1.35 倍；楼顶的发光标记只是表示这栋有闲置在售。这些只影响显示效果，距离、时间和减碳都按平面坐标计算。</p>
-          </div>
-          <div class="panel note-card">
-            <div class="panel-hd"><span class="k">06</span><h3>数据保存</h3></div>
-            <p>这个网站没有服务器和数据库。发布、预约、完成、取消都保存在浏览器本地（localStorage，键名 <code>secondhand_state_v1</code>），换电脑或清缓存后不会同步。字体、three.js 和脚本都在本地，可以离线打开。如果要在真实校园里使用，还需要账号登录、内容审核和交易保障，本项目不涉及真实付款。</p>
+            <div class="panel-hd"><span class="k">05</span><h3>数据保存</h3></div>
+            <p>这个网站没有服务器和数据库。发布、预约、完成、取消都保存在浏览器本地（localStorage，键名 <code>secondhand_state_v1</code>），换电脑或清缓存后不会同步。字体、图片和脚本都在本地，可以离线打开。如果要在真实校园里使用，还需要账号登录、内容审核和交易保障，本项目不涉及真实付款。</p>
           </div>
           <div class="panel note-card wide">
-            <div class="panel-hd"><span class="k">07</span><h3>目前做不到的地方</h3></div>
-            <p>① 没有登录，任何人都能修改这台电脑上的数据；② 不能上传图片，闲置卡片用分类图标代替实物照片；③ 参考价不考虑品牌和磨损细节，相机、电钢琴这类物品的价格可能偏低；④ 道路只画了主要道路，没有考虑坡度、照明和绕路；⑤ 在配置较低的电脑上，地图可能会有些卡；⑥ 数据只保存在当前浏览器，换设备后不同步。以上也写在了《项目设计报告》的第六章里。</p>
+            <div class="panel-hd"><span class="k">06</span><h3>目前做不到的地方</h3></div>
+            <p>① 没有登录，任何人都能修改这台电脑上的数据；② 不能上传图片，闲置卡片用分类图标代替实物照片；③ 参考价不考虑品牌和磨损细节，相机、电钢琴这类物品的价格可能偏低；④ 路线只按校园主要道路估算，没有考虑坡度、照明和绕路；⑤ 数据只保存在当前浏览器，换设备后不同步。以上也写在了《项目设计报告》的第六章里。</p>
           </div>
         </div>
       </section>
@@ -297,10 +251,8 @@
 <!-- 提示条 -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/three.min.js"></script>
 <script src="data.js"></script>
 <script src="model.js"></script>
-<script src="view3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

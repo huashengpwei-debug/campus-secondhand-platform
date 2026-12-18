@@ -4,4 +4,4 @@
 
 在线访问：https://huashengpwei-debug.github.io/campus-secondhand-platform/
 
-> 站点内 24 件闲置、订单与“青禾校区”地图均为教学示例数据（虚构），仅用于课程演示。
+> 站点内 24 件闲置、订单与“青禾校区”点位均为教学示例数据（虚构），仅用于课程演示。

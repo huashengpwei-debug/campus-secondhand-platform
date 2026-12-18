@@ -3,7 +3,7 @@
   'use strict';
   var D = window.SHIYI_DATA, M = window.SHIYI_MODEL;
   var KEY = 'secondhand_state_v1';
-  var VIEW_NAMES = { overview: '首页', market: '闲置', publish: '发布', map: '地图', orders: '订单', export: '导出', notes: '说明' };
+  var VIEW_NAMES = { overview: '首页', market: '闲置', publish: '发布', orders: '订单', export: '导出', notes: '说明' };
   var GLYPH = { book: '书', tech: '数', appl: '电', sport: '动', cloth: '衣', hobby: '乐' };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -16,7 +16,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   var state = null;
-  var ui = { view: 'overview', cat: 'all', q: '', sort: 'new', bld: null, ordTab: 'all', exp: 'listings', routeOrder: null, picked: null };
+  var ui = { view: 'overview', cat: 'all', q: '', sort: 'new', bld: null, ordTab: 'all', exp: 'listings' };
   var toastTimer = null;
 
   // ---------- 状态 ----------
@@ -59,7 +59,6 @@
     $('#tbView').textContent = VIEW_NAMES[name];
     try { history.replaceState(null, '', '#' + name); } catch (e) { }
     if (name === 'market') renderMarket();
-    if (name === 'map') enterMap();
     if (name === 'orders') renderOrders();
     if (name === 'export') renderExport();
     if (name === 'overview') renderOverview();
@@ -111,16 +110,6 @@
     $$('#bldBars .bld-row').forEach(function (b) {
       b.addEventListener('click', function () { ui.bld = b.dataset.bld; ui.cat = 'all'; ui.q = ''; $('#q').value = ''; showView('market'); });
     });
-    renderTicker();
-  }
-
-  function renderTicker() {
-    var items = state.listings.slice(0, 10).map(function (x) {
-      var g = x.status === 'sold' ? '已成交' : (isReserved(x.id) ? '已预订' : '在架');
-      return '<span><i>●</i> ' + esc(x.seller) + ' · ' + esc(x.title) + ' · ¥' + x.price + ' · ' + g + '</span>';
-    });
-    var html = items.join('') + items.join('');
-    var tk = $('#ticker'); if (tk) tk.innerHTML = html;
   }
 
   // ---------- 02 集市 ----------
@@ -242,7 +231,7 @@
       var o = { id: 'OD-' + mmdd() + '-' + pad2(state.seqO++), lid: x.id, title: x.title, cat: x.cat, price: x.price, cond: x.cond, from: x.bld, to: pid, mode: p.name, createdAt: nowStr(), status: 'pending', buyer: '我' };
       state.orders.unshift(o);
       save(); closeModal();
-      ui.ordTab = 'all'; ui.routeOrder = o.id;
+      ui.ordTab = 'all';
       toast('预约成功，订单号 ' + o.id);
       showView('orders');
     });
@@ -300,79 +289,7 @@
     } else { $('#gRef').textContent = '同类暂无在售'; }
   }
 
-  // ---------- 04 沙盘 ----------
-  var mapInited = false;
-  function enterMap() {
-    if (!mapInited && window.SHIYI_3D) {
-      window.SHIYI_3D.init($('#gl'));
-      window.SHIYI_3D.onPick(function (id) { onPickBuilding(id); });
-      mapInited = true;
-    } else if (window.SHIYI_3D) {
-      window.SHIYI_3D.resize();
-    }
-    if (window.SHIYI_3D) window.SHIYI_3D.refresh(state);
-    renderOrderSel();
-    if (ui.picked) onPickBuilding(ui.picked, true);
-  }
-  function renderOrderSel() {
-    var opts = ['<option value="">— 不显示路线 —</option>'];
-    var order = state.orders.slice().sort(function (a, b) {
-      var rank = { pending: 0, done: 1, cancel: 2 };
-      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
-      return b.createdAt.localeCompare(a.createdAt);
-    });
-    order.forEach(function (o) {
-      var f = M.bldOf(o.from), t = M.bldOf(o.to);
-      opts.push('<option value="' + o.id + '">' + o.id + ' · ' + o.title.slice(0, 12) + ' · ' + (f ? f.short : '') + '→' + (t ? t.short : '') + (o.status === 'pending' ? '（待交接）' : '') + '</option>');
-    });
-    var sel = $('#orderSel');
-    sel.innerHTML = opts.join('');
-    var want = ui.routeOrder || (order[0] && order[0].id) || '';
-    if (want && orderOf(want)) { sel.value = want; } else { sel.value = ''; }
-    sel.onchange = function () { ui.routeOrder = sel.value || null; drawRoute(); };
-    drawRoute();
-  }
-  function drawRoute() {
-    var o = ui.routeOrder ? orderOf(ui.routeOrder) : null;
-    if (!o) {
-      if (window.SHIYI_3D) window.SHIYI_3D.clearRoute();
-      $('#rcFrom').textContent = '—'; $('#rcTo').textContent = '—'; $('#rcMode').textContent = '在上方选一笔订单，或去集市预约';
-      $('#rcDist').textContent = '—'; $('#rcMin').textContent = '—'; $('#rcCarbon').textContent = '—';
-      $('#rcPath').textContent = '选订单后，地图上会画出交接路线。';
-      $('#mapDist').textContent = '—';
-      return;
-    }
-    var f = M.bldOf(o.from), t = M.bldOf(o.to), rt = M.orderRoute(o);
-    if (window.SHIYI_3D && mapInited) window.SHIYI_3D.showRoute(o);
-    $('#rcFrom').textContent = f ? f.name : o.from; $('#rcTo').textContent = t ? t.name : o.to;
-    $('#rcMode').textContent = (o.mode || '当面交接') + ' · ' + o.id + ' · ' + (o.status === 'pending' ? '待交接' : o.status === 'done' ? '已完成' : '已取消');
-    $('#rcDist').textContent = rt.dist; $('#rcMin').textContent = rt.min; $('#rcCarbon').textContent = M.orderCarbon(o).toFixed(1);
-    var mid = Math.max(0, (rt.nodes ? rt.nodes.length : 2) - 2);
-    $('#rcPath').textContent = '从 ' + (f ? f.name : o.from) + ' 出发，沿校园道路经过 ' + mid + ' 个路口、' + Math.max(1, (rt.nodes ? rt.nodes.length : 2) - 1) + ' 段道路，到达 ' + (t ? t.name : o.to) + '。';
-    $('#mapDist').textContent = rt.dist;
-  }
-  function onPickBuilding(id, silent) {
-    ui.picked = id;
-    var b = M.bldOf(id); if (!b) return;
-    if (window.SHIYI_3D) window.SHIYI_3D.focusOn(id);
-    var on = state.listings.filter(function (x) { return x.bld === id && x.status === 'on' && !isReserved(x.id); }).sort(function (a, b) { return b.posted.localeCompare(a.posted); });
-    var all = state.listings.filter(function (x) { return x.bld === id && x.status === 'on'; });
-    $('#pickName').textContent = b.name;
-    $('#pickGo').hidden = !all.length;
-    $('#pickGo').onclick = function () { ui.bld = id; ui.cat = 'all'; ui.q = ''; $('#q').value = ''; showView('market'); };
-    if (!all.length) { $('#pickList').innerHTML = '<p class="muted">这栋楼目前没有在架的闲置。</p>'; }
-    else {
-      $('#pickList').innerHTML = '<div class="pick-sum"><b>' + all.length + '</b> 件在架' + (all.length > on.length ? '（' + (all.length - on.length) + ' 件已预订）' : '') + '</div>' + all.slice(0, 4).map(function (x) {
-        var k = M.catOf(x.cat);
-        return '<button class="pick-item" data-open="' + x.id + '"><span class="pi-g ' + x.cat + '">' + GLYPH[x.cat] + '</span><span class="pi-t"><b>' + esc(x.title) + '</b><em>' + k.name + ' · ' + M.condOf(x.cond).name + '</em></span><span class="pi-p">¥' + x.price + '</span></button>';
-      }).join('');
-      $$('#pickList .pick-item').forEach(function (el) { el.addEventListener('click', function () { openDetail(el.dataset.open); }); });
-    }
-    $('#glPick').textContent = '已选：' + b.name + ' · ' + all.length + ' 件在架';
-    if (!silent) toast('已聚焦 ' + b.name);
-  }
-
-  // ---------- 05 订单 ----------
+  // ---------- 04 订单 ----------
   function renderOrders() {
     var list = state.orders.slice().sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id); });
     var cnt = { all: list.length, pending: 0, done: 0, cancel: 0 };
@@ -390,7 +307,6 @@
       var badge = o.status === 'pending' ? '<span class="ob pending">待交接</span>' : o.status === 'done' ? '<span class="ob done">已完成</span>' : '<span class="ob cancel">已取消</span>';
       var acts = '';
       if (o.status === 'pending') acts = '<button class="btn-mini primary" data-act="done" data-id="' + o.id + '">确认完成</button><button class="btn-mini" data-act="cancel" data-id="' + o.id + '">取消预约</button>';
-      acts += '<button class="btn-mini" data-act="route" data-id="' + o.id + '">地图看路线 →</button>';
       return '<article class="order-card ' + o.status + '" data-id="' + o.id + '">' +
         '<div class="oc-l"><div class="oc-top"><span class="oc-id">' + o.id + '</span>' + badge + '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
@@ -404,12 +320,10 @@
         var o = orderOf(b.dataset.id); if (!o) return;
         if (b.dataset.act === 'done') {
           o.status = 'done'; var l = listingOf(o.lid); if (l) l.status = 'sold';
-          save(); renderOrders(); renderTicker(); toast('已确认完成：' + o.title + '，预计减碳 +' + M.orderCarbon(o).toFixed(1) + ' kg');
+          save(); renderOrders(); toast('已确认完成：' + o.title + '，预计减碳 +' + M.orderCarbon(o).toFixed(1) + ' kg');
         } else if (b.dataset.act === 'cancel') {
           if (!window.confirm('取消这笔预约？闲置会重新回到闲置列表。')) return;
-          o.status = 'cancel'; save(); renderOrders(); renderTicker(); toast('已取消预约');
-        } else if (b.dataset.act === 'route') {
-          ui.routeOrder = o.id; showView('map');
+          o.status = 'cancel'; save(); renderOrders(); toast('已取消预约');
         }
       });
     });
@@ -455,7 +369,6 @@
     $$('#orderTabs button').forEach(function (b) { b.addEventListener('click', function () { ui.ordTab = b.dataset.st; renderOrders(); }); });
     $$('#expCards .exp-card').forEach(function (c) { c.addEventListener('click', function (ev) { ui.exp = c.dataset.exp; renderExport(); }); });
     $$('#expCards [data-dl]').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); download(b.dataset.dl); }); });
-    $$('[data-cam]').forEach(function (b) { b.addEventListener('click', function () { if (window.SHIYI_3D && mapInited) window.SHIYI_3D.setView(b.dataset.cam); $$('[data-cam]').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
     $$('#modal [data-close]').forEach(function (b) { b.addEventListener('click', closeModal); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#modal').hidden) closeModal(); });
     window.addEventListener('hashchange', function () {
